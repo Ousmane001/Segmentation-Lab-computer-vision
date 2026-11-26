@@ -3,8 +3,8 @@
 
 # import the necessary packages
 from model.dataset import SegmentationDataset
-# from model.network import UNet
-from model.network import HourGlass
+from model.network import UNet
+# from model.network import HourGlass
 # from model.network import SimpleConv
 
 from model import config
@@ -37,6 +37,7 @@ if __name__ == '__main__':
 
     # partition the data into training and testing splits using 85% of
     # the data for training and the remaining 15% for testing
+    # Same function/permutation is applied to images and masks
     split = train_test_split(imagePaths, maskPaths,
                              test_size=config.TEST_SPLIT, random_state=42)
 
@@ -55,23 +56,28 @@ if __name__ == '__main__':
     transforms = transforms.Compose([transforms.ToPILImage(),transforms.Resize((config.INPUT_IMAGE_HEIGHT,config.INPUT_IMAGE_WIDTH)),transforms.ToTensor()])
 
     # create the train and test datasets
+    # load each image with its corresponding mask
     trainDS = SegmentationDataset(imagePaths=trainImages, maskPaths=trainMasks,transforms=transforms)
     testDS = SegmentationDataset(imagePaths=testImages, maskPaths=testMasks,transforms=transforms)
     print(f"[INFO] found {len(trainDS)} examples in the training set...")
     print(f"[INFO] found {len(testDS)} examples in the test set...")
 
-    # create the training and test data loaders
+    # create the training and test data loaders: to provide data to the model in batches
     trainLoader = DataLoader(trainDS, shuffle=True,batch_size=config.BATCH_SIZE, pin_memory=config.PIN_MEMORY,num_workers=os.cpu_count())
     testLoader = DataLoader(testDS, shuffle=False,batch_size=config.BATCH_SIZE, pin_memory=config.PIN_MEMORY,num_workers=os.cpu_count())
 
     # initialize the UNet or HourGlass model
     # model = SimpleConv((3,16),(16,1))
     # I have changed the previous value 'cause they did'nt respect the hourglass schema that the teacher provided us 
-    model = HourGlass(
-    (3, 16, 32, 64),
-    (64, 32, 16, 8)
+    # model = HourGlass(
+    # (3, 16, 32, 64),
+    # (64, 32, 16, 8)
+    # )
+    model = UNet(
+        (3,16,32,64),
+        (64,32,16,1)
     )
-    # model = UNet((3,16,32,64),(64,32,16,1))
+    # move the model to the selected device: cuda or cpu
     cnnet = model.to(config.DEVICE)
     print(model)
 
@@ -82,6 +88,9 @@ if __name__ == '__main__':
     # calculate steps per epoch for training and test set
     trainSteps = len(trainDS) // config.BATCH_SIZE
     testSteps = len(testDS) // config.BATCH_SIZE
+    # Incorrect if the dataset size is not divisible by the batch size 
+    # trainSteps = len(trainLoader)
+    # testSteps = len(testLoader)
 
     # initialize a dictionary to store training history
     H = {"train_loss": [], "test_loss": []}
@@ -114,8 +123,9 @@ if __name__ == '__main__':
 
             # add the loss to the total training loss so far
             totalTrainLoss += loss
+            # totalTrainLoss += loss.item()
 
-        # switch off autograd
+        # switch off autograd: disables the gradient computation
         with torch.no_grad():
            # set the model in evaluation mode
            cnnet.eval()
@@ -128,6 +138,7 @@ if __name__ == '__main__':
                 # make the predictions and calculate the validation loss
                 pred = cnnet(x)
                 totalTestLoss += lossFunc(pred, y)
+                #totalTestLoss += lossFunc(pred, y).item()
                 #
                 # calculate the average training and validation loss
                 avgTrainLoss = totalTrainLoss / trainSteps
