@@ -75,7 +75,7 @@ if __name__ == '__main__':
     # )
     model = UNet(
         (3,16,32,64),
-        (64,32,16,1)
+        (64,32,16,8)
     )
     # move the model to the selected device: cuda or cpu
     cnnet = model.to(config.DEVICE)
