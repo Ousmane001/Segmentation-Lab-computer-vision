@@ -1,0 +1,128 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,up}]{caption}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setcounter{tocdepth}{1}
+\raggedbottom
+
+\makeatletter
+\newcommand{\compactcontents}{%
+    \begingroup
+    \setlength{\parskip}{0pt}%
+    \renewcommand*\l@section{\@dottedtocline{1}{0em}{1.5em}}%
+    \tableofcontents
+    \endgroup
+}
+\makeatother
+
+% Resolve paths when compiling from either the repository root or docs/.
+\IfFileExists{sections/intro.tex}{%
+    \newcommand{\docpath}{}
+    \newcommand{\repopath}{../}
+}{%
+    \newcommand{\docpath}{docs/}
+    \newcommand{\repopath}{}
+}
+\newcommand{\outputpath}{\repopath output/}
+\newcommand{\sweeppath}{\repopath runs/sweep_20261126_205950_1306450/}
+\newcommand{\coverlogo}{\docpath assets/logoEnsimag1.png}
+
+% The pale logo is preblended for consistent rendering across PDF engines.
+\AddToHook{shipout/background}{%
+    \put(0pt,-.5\paperheight){%
+        \makebox[\paperwidth][c]{%
+            \raisebox{-.5\height}{%
+                \includegraphics[width=\paperwidth]{\docpath assets/logoEnsimag-watermark.png}%
+            }%
+        }%
+    }%
+}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\setlength{\parskip}{0pt}
+\fontsize{12}{18}\selectfont
+
+\begin{minipage}[t]{0.48\textwidth}
+    \raggedright
+    \textbf{GRENOBLE INP -- ENSIMAG}\\
+    \rule{3cm}{0.3pt}\\
+    School of Engineering\\
+    \rule{3cm}{0.3pt}\\
+    Double-Degree Programme
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+    \raggedleft
+    \textbf{UNIVERSITÉ GRENOBLE ALPES}\\
+    \rule{3cm}{0.3pt}\\
+    Master of Artificial Intelligence\\
+    \rule{3cm}{0.3pt}\\
+    Computer Vision
+\end{minipage}
+
+\vspace{2.1cm}
+
+\includegraphics[width=0.25\textwidth,trim=9bp 75bp 9bp 75bp,clip]{\coverlogo}
+
+\vspace{1.8cm}
+
+{\Large\bfseries COMPUTER VISION LAB\par}
+\vspace{0.8cm}
+{\huge\bfseries Image Segmentation\par}
+\vspace{0.4cm}
+{\Large Comparing Hourglass and U-Net\par}
+\vspace{0.8cm}
+
+\hrule height 0.8pt
+\vspace{0.55cm}
+{\Large\bfseries LAB REPORT\par}
+\vspace{0.55cm}
+\hrule height 0.8pt
+
+\vfill
+
+\begin{minipage}[t]{0.48\textwidth}
+    \raggedright
+    \textbf{Authors}\\[0.2cm]
+    Alpha Ousmane Diakite\\
+    Houda Rachidi
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+    \raggedleft
+    \textbf{Course Instructor}\\[0.2cm]
+    \href{https://scholar.google.com/citations?user=oJFuTzIAAAAJ&hl=en}{Sergi Pujades}
+\end{minipage}
+
+\vspace{1.8cm}
+
+\textbf{Academic Year 2026--2027}
+
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\compactcontents
+
+\input{\docpath sections/intro}
+\input{\docpath sections/simpleconv}
+\newpage
+\input{\docpath sections/hourglass}
+\input{\docpath sections/unet}
+\input{\docpath sections/conclusion}
+
+\end{document}

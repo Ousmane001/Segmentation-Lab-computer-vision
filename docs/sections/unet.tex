@@ -1,0 +1,140 @@
+\section{U-Net and architecture comparison}
+\label{sec:unet}
+
+U-Net~\cite{ronneberger2015} stores the output of each encoder block
+before pooling. After each upsampling step, the decoder concatenates
+the upsampled feature map with the encoder feature map at the same
+resolution. These skip connections give the decoder access to spatial
+detail at multiple scales. The two architectures use matching channel
+configurations in each experiment. U-Net's decoder blocks accommodate
+the additional channels from concatenation.
+
+\newpage
+\subsection{Convergence of the three-stage models}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\linewidth]{\docpath assets/reference-convergence.pdf}
+    \caption{Training and validation losses for the reference Hourglass and
+    U-Net on the same axes. The values were digitised from the saved curves.
+    Epochs are numbered from 1.}
+    \label{fig:reference-convergence}
+\end{figure}
+
+Both reference models use encoder channels \(3,16,32,64\) and decoder
+channels \(64,32,16,8\). By epoch 6, U-Net reaches a validation loss of
+about \(0.36\), compared with \(0.43\) for Hourglass. U-Net first drops below
+\(0.30\) around epoch 8, while Hourglass crosses that threshold around
+epoch 13. After 20 epochs, the losses are about \(0.15\) and \(0.24\),
+respectively (Figure~\ref{fig:reference-convergence}).
+
+\subsection{Effect of depth and channel count}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\linewidth]{\docpath assets/sweep-trends.pdf}
+    \caption{Final validation loss for the configurations in
+    Table~\ref{tab:sweep}. The left panel varies depth at 64 bottleneck
+    channels. The right panel varies width at three stages.}
+    \label{fig:sweep-trends}
+\end{figure}
+
+With 64 bottleneck channels, Hourglass improves as the grid shrinks to
+\(4 \times 4\). U-Net attains its lowest loss with an \(8 \times 8\) grid
+at four stages, then loses some of that gain at five. At three stages,
+U-Net improves with each tested increase in width. Hourglass reaches its
+minimum at 96 channels and its loss rises at 128
+(Figure~\ref{fig:sweep-trends}).
+
+\newpage
+\subsection{Detailed sweep results}
+
+The four-stage models have similar validation losses after five epochs.
+U-Net finishes at about \(0.12\), compared with \(0.24\) for Hourglass.
+Hourglass shows two sharp increases at epochs 15 and 16. U-Net's curve
+rises earlier, then declines more steadily through the end of training
+(Figure~\ref{fig:depth-four}).
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\sweeppath hourglass_depth_4/convergence_plot.png}\par
+        \small Hourglass
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\sweeppath unet_depth_4/convergence_plot.png}\par
+        \small U-Net
+    \end{minipage}
+    \caption{Convergence of the four-stage models. The original plots use
+    different vertical scales. Index 0 denotes the first epoch.}
+    \label{fig:depth-four}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabular}{@{}c l c cc@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{Final validation loss} \\
+        \cmidrule(l){4-5}
+        Stages & Encoder channels & Bottleneck & Hourglass & U-Net \\
+        \midrule
+        1 & \(64\)                & \(64 \times 64 \times 64\)  & \(0.42\) & \(0.46\) \\
+        2 & \(16,64\)             & \(64 \times 32 \times 32\)  & \(0.33\) & \(0.33\) \\
+        3 & \(8,16,32\)           & \(32 \times 16 \times 16\)  & \(0.37\) & \(0.30\) \\
+        3 & \(12,24,48\)          & \(48 \times 16 \times 16\)  & \(0.31\) & \(0.23\) \\
+        3 & \(24,48,96\)          & \(96 \times 16 \times 16\)  & \textbf{0.14} & \(0.21\) \\
+        3 & \(32,64,128\)         & \(128 \times 16 \times 16\) & \(0.21\) & \(0.14\) \\
+        4 & \(16,32,64,64\)       & \(64 \times 8 \times 8\)    & \(0.24\) & \textbf{0.12} \\
+        5 & \(16,32,64,64,64\)    & \(64 \times 4 \times 4\)    & \(0.19\) & \(0.16\) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Eight matched configurations. We predicted each bottleneck shape
+    and checked it after the last pooling operation with a
+    \(1 \times 3 \times 128 \times 128\) input tensor. The losses are approximate
+    readings from the curves at epoch 20. Bold values mark the lowest loss
+    for each architecture.}
+    \label{tab:sweep}
+\end{table}
+
+For the four-stage configurations, the logs report training times of
+approximately 248~s for U-Net and 238~s for Hourglass. At three stages,
+the spatial bottleneck stays at \(16 \times 16\) across widths. The
+128-channel Hourglass run shows a sharp increase in loss during training.
+
+\textbf{Interpreting the losses.} The script sums the losses of five
+validation batches and divides by four, because integer division is used
+to count the batches. All runs use the same images and calculation, so the
+reported losses share a factor of \(5/4\) relative to the per-batch mean.
+
+\newpage
+\subsection{Quality of the predicted masks}
+
+The four-stage U-Net captures the upper-body outline and preserves the gap
+under the arm in the first example. In the second, the raised hands and
+fingers merge into coarser shapes. The probability maps show less distinct
+transitions around these small details. The Hourglass and U-Net examples
+come from different images and illustrate boundary errors. The numerical
+comparison uses the same validation set for both architectures.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.435\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\outputpath predict_plot_00157_0349.png}\par
+        \small Silhouette and gap under the arm
+    \end{minipage}\hfill
+    \begin{minipage}{0.435\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\outputpath predict_plot_00193_0016.png}\par
+        \small Raised hands and finger outlines
+    \end{minipage}
+    \caption{Two predictions from the four-stage U-Net. Each panel shows the
+    input image, reference mask, predicted mask, and probability map in
+    reading order.}
+    \label{fig:unet-predictions}
+\end{figure}

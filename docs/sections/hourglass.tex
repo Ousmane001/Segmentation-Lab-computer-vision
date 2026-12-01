@@ -1,0 +1,28 @@
+\section{Hourglass}
+\label{sec:hourglass}
+
+Each encoder block is followed by \(2 \times 2\) max pooling. The decoder
+then doubles the spatial resolution at each stage using transposed
+convolutions. For a network of depth \(d\) with \(C_d\) channels at the
+last encoder stage, the expected bottleneck shape is
+\(C_d \times (128/2^d) \times (128/2^d)\), excluding the batch dimension.
+The shapes observed during a forward pass match this prediction for all
+configurations (Table~\ref{tab:sweep}).
+
+With three stages and encoder channel counts of \(16,32,64\), the
+validation loss falls to about \(0.24\), with a few increases along the way.
+The example mask captures the overall silhouette and smooths the contours
+at the extremities. With 64 bottleneck channels, increasing the depth from
+one to five stages reduces the final validation loss from \(0.42\) to \(0.19\)
+in these experiments. Among the three-stage Hourglass configurations, the
+model with 96 bottleneck channels achieves the lowest loss.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.56\linewidth]{\outputpath convergence_plot_hourglass_ousmane.png}
+    \hfill
+    \includegraphics[width=0.39\linewidth]{\outputpath predict_hourglass.png}
+    \caption{Loss curves and an example segmentation for the three-stage
+    Hourglass model.}
+    \label{fig:hourglass}
+\end{figure}

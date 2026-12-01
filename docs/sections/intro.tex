@@ -1,0 +1,15 @@
+\section*{Introduction and experimental setup}
+\addcontentsline{toc}{section}{Introduction and experimental setup}
+
+The aim of this lab is to segment people in frames from TikTok dance
+videos. We use SimpleConv as a baseline and compare Hourglass and U-Net
+while varying network depth and channel counts.
+
+The RGB images and their reference masks are resized to
+\(128 \times 128\) pixels. The dataset is split into 6,828 training images
+(85\%) and 1,205 validation images (15\%) using a fixed seed of 42.
+The script evaluates the validation set at every epoch and labels its curve
+\emph{test loss}. The models are trained for 20 epochs with Adam, a learning
+rate of \(10^{-3}\), and a batch size of 256. The loss is binary cross-entropy
+with logits. For the prediction figures, we threshold the probabilities at
+\(0.5\) to obtain binary masks.

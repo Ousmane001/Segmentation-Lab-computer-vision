@@ -1,0 +1,19 @@
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+SimpleConv quickly learns to separate foreground from background, but its
+predicted mask remains noisy. The four-stage U-Net achieves the lowest
+validation loss in the experiments (\(\approx 0.12\)). The best Hourglass
+configuration has three stages and 96 bottleneck channels
+(\(\approx 0.14\)). The predicted masks show that U-Net still struggles with
+fine details. The ranking is based on one run per configuration and an
+image-level split. Holding out entire sequences would give a clearer
+measure of how well the models generalise to new videos.
+
+\begin{thebibliography}{1}
+    \addcontentsline{toc}{section}{References}
+    \bibitem{ronneberger2015}
+    Olaf Ronneberger, Philipp Fischer, and Thomas Brox.
+    \emph{U-Net: Convolutional Networks for Biomedical Image Segmentation}.
+    MICCAI, 2015. \url{https://arxiv.org/abs/1505.04597}.
+\end{thebibliography}

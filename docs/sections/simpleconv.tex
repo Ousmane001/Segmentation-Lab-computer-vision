@@ -1,0 +1,17 @@
+\section{SimpleConv}
+
+The baseline stacks convolutions at a constant spatial resolution and
+produces one logit per pixel. The validation loss falls quickly at first,
+then levels off and ends at about \(0.59\). The example mask is still noisy
+and classifies large areas of the background as foreground.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.56\linewidth]{\outputpath convergence_plot_simpleconv_ousmane.png}
+    \hfill
+    \includegraphics[width=0.39\linewidth]{\outputpath predict_simpleConv.png}
+    \caption{SimpleConv loss curves and an example prediction. The panel on the
+    right shows the input image, reference mask, predicted mask, and probability
+    map in reading order.}
+    \label{fig:simpleconv}
+\end{figure}
