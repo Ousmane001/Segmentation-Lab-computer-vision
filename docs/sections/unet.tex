@@ -1,13 +1,30 @@
 \section{U-Net and architecture comparison}
 \label{sec:unet}
 
-U-Net~\cite{ronneberger2015} stores the output of each encoder block
-before pooling. After each upsampling step, the decoder concatenates
-the upsampled feature map with the encoder feature map at the same
-resolution. These skip connections give the decoder access to spatial
-detail at multiple scales. The two architectures use matching channel
-configurations in each experiment. U-Net's decoder blocks accommodate
-the additional channels from concatenation.
+U-Net~\cite{ronneberger2015} follows the same downsampling and upsampling
+path and adds skip connections (Figure~\ref{fig:encoder-decoder}, right).
+Each encoder block stores its feature map before pooling. At the matching
+resolution, the decoder concatenates that stored map with the upsampled
+map along the channel dimension. This gives it access to spatial details
+from the encoder when reconstructing the mask.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[height=13cm,trim=222bp 0bp 222bp 0bp,clip]{\repopath hourglass_scheme.png}\par
+        \small Hourglass
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[height=13cm,trim=222bp 0bp 222bp 0bp,clip]{\repopath unet_scheme.png}\par
+        \small U-Net
+    \end{minipage}
+    \caption{Three-stage architectures from the lab handout. The decoder
+    in Hourglass starts from the bottleneck. The curved arrows in U-Net
+    show the encoder features passed to matching decoder stages.}
+    \label{fig:encoder-decoder}
+\end{figure}
 
 \newpage
 \subsection{Convergence of the three-stage models}
@@ -114,27 +131,32 @@ reported losses share a factor of \(5/4\) relative to the per-batch mean.
 \newpage
 \subsection{Quality of the predicted masks}
 
-The four-stage U-Net captures the upper-body outline and preserves the gap
-under the arm in the first example. In the second, the raised hands and
-fingers merge into coarser shapes. The probability maps show less distinct
-transitions around these small details. The Hourglass and U-Net examples
-come from different images and illustrate boundary errors. The numerical
-comparison uses the same validation set for both architectures.
+The three-stage Hourglass captures the overall silhouette, with smooth
+contours around the raised hands. In the two U-Net examples, the four-stage
+model preserves the gap under the arm and merges some of the raised fingers
+into coarser shapes. The examples come from different images and illustrate
+boundary errors. The numerical comparison uses the same validation set for
+both architectures.
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}{0.435\linewidth}
+    \begin{minipage}[t]{0.315\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\outputpath predict_hourglass.png}\par
+        \small Hourglass, three stages
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.315\linewidth}
         \centering
         \includegraphics[width=\linewidth]{\outputpath predict_plot_00157_0349.png}\par
-        \small Silhouette and gap under the arm
+        \small U-Net, gap under the arm
     \end{minipage}\hfill
-    \begin{minipage}{0.435\linewidth}
+    \begin{minipage}[t]{0.315\linewidth}
         \centering
         \includegraphics[width=\linewidth]{\outputpath predict_plot_00193_0016.png}\par
-        \small Raised hands and finger outlines
+        \small U-Net, raised hands
     \end{minipage}
-    \caption{Two predictions from the four-stage U-Net. Each panel shows the
-    input image, reference mask, predicted mask, and probability map in
-    reading order.}
-    \label{fig:unet-predictions}
+    \caption{Example predictions from the three-stage Hourglass and four-stage
+    U-Net. Each panel shows the input image, reference mask, predicted mask,
+    and probability map in reading order.}
+    \label{fig:model-predictions}
 \end{figure}
