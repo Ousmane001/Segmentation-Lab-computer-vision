@@ -1,0 +1,53 @@
+[INFO] saving testing image paths...
+[INFO] found 6828 examples in the training set...
+[INFO] found 1205 examples in the test set...
+/opt/lib/python3.12/site-packages/torch/utils/data/dataloader.py:424: UserWarning: This DataLoader will create 40 worker processes in total. Our suggested max number of worker in current system is 8, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  self.check_worker_number_rationality()
+HourGlass(
+  (enc_blocks): ModuleList(
+    (0): Block(
+      (conv1): Conv2d(3, 24, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(24, 24, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (1): Block(
+      (conv1): Conv2d(24, 48, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(48, 48, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (2): Block(
+      (conv1): Conv2d(48, 96, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(96, 96, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+  (pooling): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+  (dec_blocks): ModuleList(
+    (0): Block(
+      (conv1): Conv2d(96, 48, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(48, 48, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (1): Block(
+      (conv1): Conv2d(48, 24, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(24, 24, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (2): Block(
+      (conv1): Conv2d(24, 12, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(12, 12, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+  (upconv): ModuleList(
+    (0): ConvTranspose2d(96, 96, kernel_size=(2, 2), stride=(2, 2))
+    (1): ConvTranspose2d(48, 48, kernel_size=(2, 2), stride=(2, 2))
+    (2): ConvTranspose2d(24, 24, kernel_size=(2, 2), stride=(2, 2))
+  )
+  (last_conv): Conv2d(12, 1, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+)
+[INFO] training the network...
+  0%|          | 0/20 [00:00<?, ?it/s]/opt/lib/python3.12/site-packages/torch/utils/data/dataloader.py:430: UserWarning: This DataLoader will create 40 worker processes in total. Our suggested max number of worker in current system is 8, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  self.check_worker_number_rationality()
+  5%|▌         | 1/20 [00:15<04:55, 15.55s/it] 10%|█         | 2/20 [00:28<04:13, 14.08s/it] 15%|█▌        | 3/20 [00:42<03:56, 13.91s/it] 20%|██        | 4/20 [00:56<03:42, 13.89s/it] 25%|██▌       | 5/20 [01:10<03:30, 14.07s/it] 30%|███       | 6/20 [01:24<03:15, 13.99s/it] 35%|███▌      | 7/20 [01:38<03:00, 13.91s/it] 40%|████      | 8/20 [01:52<02:47, 13.99s/it] 45%|████▌     | 9/20 [02:05<02:32, 13.90s/it] 50%|█████     | 10/20 [02:19<02:18, 13.87s/it] 55%|█████▌    | 11/20 [02:33<02:05, 13.89s/it] 60%|██████    | 12/20 [02:47<01:49, 13.70s/it] 65%|██████▌   | 13/20 [03:00<01:35, 13.71s/it] 70%|███████   | 14/20 [03:14<01:21, 13.60s/it] 75%|███████▌  | 15/20 [03:27<01:07, 13.56s/it] 80%|████████  | 16/20 [03:40<00:53, 13.39s/it] 85%|████████▌ | 17/20 [03:53<00:39, 13.29s/it] 90%|█████████ | 18/20 [04:06<00:26, 13.23s/it] 95%|█████████▌| 19/20 [04:19<00:13, 13.18s/it]100%|██████████| 20/20 [04:32<00:00, 13.12s/it]100%|██████████| 20/20 [04:32<00:00, 13.64s/it]
+[INFO] total time taken to train the model: 272.75s

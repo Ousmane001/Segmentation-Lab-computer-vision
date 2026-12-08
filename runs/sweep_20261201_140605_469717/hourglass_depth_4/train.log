@@ -1,0 +1,63 @@
+[INFO] saving testing image paths...
+[INFO] found 6828 examples in the training set...
+[INFO] found 1205 examples in the test set...
+/opt/lib/python3.12/site-packages/torch/utils/data/dataloader.py:424: UserWarning: This DataLoader will create 40 worker processes in total. Our suggested max number of worker in current system is 8, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  self.check_worker_number_rationality()
+HourGlass(
+  (enc_blocks): ModuleList(
+    (0): Block(
+      (conv1): Conv2d(3, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (1): Block(
+      (conv1): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (2): Block(
+      (conv1): Conv2d(32, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (3): Block(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+  (pooling): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+  (dec_blocks): ModuleList(
+    (0): Block(
+      (conv1): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (1): Block(
+      (conv1): Conv2d(64, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (2): Block(
+      (conv1): Conv2d(32, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+    (3): Block(
+      (conv1): Conv2d(16, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+      (relu): ReLU()
+      (conv2): Conv2d(8, 8, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+    )
+  )
+  (upconv): ModuleList(
+    (0-1): 2 x ConvTranspose2d(64, 64, kernel_size=(2, 2), stride=(2, 2))
+    (2): ConvTranspose2d(32, 32, kernel_size=(2, 2), stride=(2, 2))
+    (3): ConvTranspose2d(16, 16, kernel_size=(2, 2), stride=(2, 2))
+  )
+  (last_conv): Conv2d(8, 1, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+)
+[INFO] training the network...
+  0%|          | 0/20 [00:00<?, ?it/s]/opt/lib/python3.12/site-packages/torch/utils/data/dataloader.py:430: UserWarning: This DataLoader will create 40 worker processes in total. Our suggested max number of worker in current system is 8, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  self.check_worker_number_rationality()
+  5%|▌         | 1/20 [00:12<03:59, 12.62s/it] 10%|█         | 2/20 [00:23<03:27, 11.55s/it] 15%|█▌        | 3/20 [00:34<03:16, 11.55s/it] 20%|██        | 4/20 [00:45<03:00, 11.29s/it] 25%|██▌       | 5/20 [00:56<02:47, 11.16s/it] 30%|███       | 6/20 [01:07<02:35, 11.14s/it] 35%|███▌      | 7/20 [01:18<02:23, 11.07s/it] 40%|████      | 8/20 [01:30<02:14, 11.17s/it] 45%|████▌     | 9/20 [01:42<02:05, 11.38s/it] 50%|█████     | 10/20 [01:53<01:54, 11.47s/it] 55%|█████▌    | 11/20 [02:05<01:44, 11.58s/it] 60%|██████    | 12/20 [02:17<01:32, 11.57s/it] 65%|██████▌   | 13/20 [02:28<01:21, 11.67s/it] 70%|███████   | 14/20 [02:40<01:09, 11.59s/it] 75%|███████▌  | 15/20 [02:51<00:57, 11.57s/it] 80%|████████  | 16/20 [03:03<00:46, 11.54s/it] 85%|████████▌ | 17/20 [03:14<00:34, 11.48s/it] 90%|█████████ | 18/20 [03:25<00:22, 11.38s/it] 95%|█████████▌| 19/20 [03:37<00:11, 11.35s/it]100%|██████████| 20/20 [03:48<00:00, 11.34s/it]100%|██████████| 20/20 [03:48<00:00, 11.43s/it]
+[INFO] total time taken to train the model: 228.51s
