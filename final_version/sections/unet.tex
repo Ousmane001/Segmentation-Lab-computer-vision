@@ -22,17 +22,8 @@ convolution produces one logit per pixel.
 
 \labquestion{3.1}{What do you observe with convergence?}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.93\linewidth]{\docpath assets/reference-convergence.pdf}
-    \caption{Training and validation losses for the reference (three-stage)
-    Hourglass and U-Net on the same axes. The values were digitised from the
-    saved curves. Epochs are numbered from 1.}
-    \label{fig:reference-convergence}
-\end{figure}
-
 U-Net converges faster and to a lower loss than Hourglass
-(Figure~\ref{fig:reference-convergence}). Its validation loss decreases
+(Figure~\ref{fig:reference-convergence}, Section~\ref{sec:hourglass}). Its validation loss decreases
 steadily, without the bumps seen for Hourglass, and ends at about \(0.15\)
 after 20 epochs. After correcting the \(5/4\) factor this is about \(0.12\),
 very close to the training loss, so U-Net does not overfit within 20 epochs

@@ -24,13 +24,23 @@ and a separate convolution produces one logit per pixel.
 
 \labquestion{2.1}{What do you observe with convergence?}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\linewidth]{\docpath assets/reference-convergence.pdf}
+    \caption{Training and validation losses for the reference (three-stage)
+    Hourglass and U-Net on the same axes. The values were digitised from the
+    saved curves. Epochs are numbered from 1.}
+    \label{fig:reference-convergence}
+\end{figure}
+
 The three-stage Hourglass converges to a much lower loss than SimpleConv:
 its reported validation loss falls from about \(0.8\) after the first epoch
-to about \(0.24\) after 20 epochs, against \(0.59\) for SimpleConv (brown
-curves in Figure~\ref{fig:reference-convergence}, Section~\ref{sec:unet}).
-Convergence is slower and less regular than for U-Net: the validation loss
-drops below \(0.30\) only around epoch 13 and rises briefly around epoch 12.
-After correcting the \(5/4\) factor, the final validation loss (about
+to about \(0.24\) after 20 epochs (brown curves in
+Figure~\ref{fig:reference-convergence}), against \(0.59\) for SimpleConv
+(Figure~\ref{fig:simpleconv}). Convergence is slower and less regular than
+for U-Net (blue curves, discussed in Section~\ref{sec:unet}): the validation
+loss drops below \(0.30\) only around epoch 13 and rises briefly around epoch
+12. After correcting the \(5/4\) factor, the final validation loss (about
 \(0.19\)) stays close to the training loss, so the model does not overfit
 within 20 epochs.
 
