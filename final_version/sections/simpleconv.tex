@@ -1,0 +1,45 @@
+\section{SimpleConv}
+\label{sec:simpleconv}
+
+The SimpleConv baseline uses the original configuration in
+\texttt{train.py}, with encoder channels \((3,16)\) and decoder channels
+\((16,1)\). One encoder block maps 3 RGB channels to 16 feature channels
+at full spatial resolution, and one decoder block produces one logit
+per pixel. There is no pooling: every layer works at \(128 \times 128\).
+
+\subsection{Training and prediction}
+
+\labquestion{1.1}{Run the training code and predict.}
+
+We trained SimpleConv with the settings above and ran \texttt{predict.py}
+on validation images. Figure~\ref{fig:simpleconv} shows the loss curves and
+one prediction. The predicted mask covers the person but also large parts
+of the background, and the probability map is high in many background
+regions whose colours resemble the clothes or skin of the dancer.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.56\linewidth]{\outputpath convergence_plot_simpleconv_ousmane.png}
+    \hfill
+    \includegraphics[width=0.39\linewidth]{\outputpath predict_simpleConv.png}
+    \caption{SimpleConv loss curves and an example prediction. The panel on the
+    right shows the input image, reference mask, predicted mask, and probability
+    map in reading order.}
+    \label{fig:simpleconv}
+\end{figure}
+
+\subsection{Convergence}
+
+\labquestion{1.2}{Does it converge easily?}
+
+Yes, but to a poor solution. The validation loss falls quickly during the
+first five epochs and then plateaus, ending at about \(0.59\). After
+correcting the \(5/4\) factor this is about \(0.47\), close to the training
+loss (also about \(0.47\) after correction). The model therefore
+\emph{underfits} rather than overfits: more epochs would not help much.
+
+The cause is the receptive field. Without pooling, the four
+\(3 \times 3\) convolutions give each output pixel a receptive field of only
+\(9 \times 9\) pixels. The network can classify a pixel only from local
+colour and texture, not from the shape of the person, which explains why
+large background regions are labelled as foreground.

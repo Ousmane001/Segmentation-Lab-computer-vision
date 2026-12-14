@@ -1,0 +1,27 @@
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+SimpleConv converges quickly but to a poor solution: its \(9 \times 9\)
+receptive field allows only local, colour-based decisions, so large
+background regions are misclassified. Adding pooling (Hourglass) gives the
+network global context and lowers the validation loss substantially, but
+fine details are lost because all information passes through the
+bottleneck. U-Net keeps the same encoder and adds skip connections. It
+converges faster, reaches the lowest loss (approximately \(0.12\) with four
+stages, against \(0.14\) for the best Hourglass) and preserves thin
+structures better, for about 4\% more training time. For both models, depth
+had a larger and more consistent effect than width.
+
+These conclusions rest on one run per configuration, on the loss alone, and
+on an image-level split in which frames from the same video can appear in
+both sets. Holding out entire sequences and reporting a boundary-sensitive
+metric such as IoU would give a more reliable measure of how well the models
+generalise to new videos.
+
+\begin{thebibliography}{1}
+    \addcontentsline{toc}{section}{References}
+    \bibitem{ronneberger2015}
+    Olaf Ronneberger, Philipp Fischer, and Thomas Brox.
+    \emph{U-Net: Convolutional Networks for Biomedical Image Segmentation}.
+    MICCAI, 2015. \url{https://arxiv.org/abs/1505.04597}.
+\end{thebibliography}

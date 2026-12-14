@@ -1,0 +1,190 @@
+\section{U-Net and architecture comparison}
+\label{sec:unet}
+
+U-Net~\cite{ronneberger2015} uses the same encoder channels as Hourglass
+and concatenates encoder features from before pooling with upsampled
+features at each matching resolution. To match the README diagram
+(Figure~\ref{fig:unet-architecture}), we changed the decoder from
+\((64,32,16,1)\) to \((64,32,16,8)\). The last block combines 16 upsampled
+channels and 16 skip channels to produce 8 features per pixel. A separate
+convolution produces one logit per pixel.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=17cm,trim=222bp 0bp 222bp 0bp,clip]{\repopath unet_scheme.png}
+    \caption{U-Net architecture from the lab README. The curved arrows show
+    the encoder features passed to matching decoder stages.}
+    \label{fig:unet-architecture}
+\end{figure}
+
+\newpage
+\subsection{Convergence}
+
+\labquestion{3.1}{What do you observe with convergence?}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\linewidth]{\docpath assets/reference-convergence.pdf}
+    \caption{Training and validation losses for the reference (three-stage)
+    Hourglass and U-Net on the same axes. The values were digitised from the
+    saved curves. Epochs are numbered from 1.}
+    \label{fig:reference-convergence}
+\end{figure}
+
+U-Net converges faster and to a lower loss than Hourglass
+(Figure~\ref{fig:reference-convergence}). Its validation loss decreases
+steadily, without the bumps seen for Hourglass, and ends at about \(0.15\)
+after 20 epochs. After correcting the \(5/4\) factor this is about \(0.12\),
+very close to the training loss, so U-Net does not overfit within 20 epochs
+either.
+
+The skip connections explain this behaviour. They give the decoder the
+full-resolution encoder features directly, so it no longer has to
+reconstruct the boundaries from the \(16 \times 16\) bottleneck. They also
+give the gradient a shorter path to the first encoder blocks, which is
+consistent with the faster decrease of the loss.
+
+\subsection{Comparison with Hourglass}
+
+\labquestion{3.2}{Compare the obtained results with the Hourglass.}
+
+\textbf{Speed of convergence.} By epoch 6, U-Net reaches a validation loss of
+about \(0.36\), compared with \(0.43\) for Hourglass. U-Net first drops below
+\(0.30\) around epoch 8, while Hourglass needs about 13 epochs.
+
+\textbf{Final loss.} After 20 epochs, the losses are about \(0.15\) for
+U-Net and \(0.24\) for Hourglass. With four stages the gap is larger:
+\(0.12\) against \(0.24\) (Table~\ref{tab:comparison}).
+
+\textbf{Cost.} For the four-stage configurations, the logs report training
+times of approximately 248~s for U-Net and 238~s for Hourglass: the skip
+connections cost only about 4\% more time.
+
+\textbf{Quality of the masks.} Figure~\ref{fig:model-predictions} shows one
+three-stage Hourglass prediction and two four-stage U-Net predictions. The
+Hourglass mask recovers the head and torso but loses the shape of the
+raised arms, which appear only as a faint halo in the probability map. The
+U-Net masks preserve the gap between the arm and the body and follow the
+outline of the raised arms. Details only a few pixels wide at
+\(128 \times 128\), such as fingers, are still merged into coarse shapes.
+The panels come from different images and the models have different depths,
+so this figure illustrates typical errors; the controlled comparison is the
+validation loss in Table~\ref{tab:comparison}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.315\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\outputpath predict_hourglass.png}\par
+        \small Hourglass, three stages
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.315\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\outputpath predict_plot_00157_0349.png}\par
+        \small U-Net, gap under the arm
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.315\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\outputpath predict_plot_00193_0016.png}\par
+        \small U-Net, raised hands
+    \end{minipage}
+    \caption{Example predictions from the three-stage Hourglass (left), with
+    encoder channels \((3,16,32,64)\) and decoder channels \((64,32,16,8)\),
+    and the four-stage U-Net (centre and right), with encoder channels
+    \((3,16,32,64,64)\) and decoder channels \((64,64,32,16,8)\).
+    Each panel shows the input image, reference mask, predicted mask, and
+    probability map in reading order.}
+    \label{fig:model-predictions}
+\end{figure}
+
+\newpage
+\subsection{Effect of depth and width on both architectures}
+
+\labquestion{3.3}{As with the Hourglass, vary the number of features and
+depth encoding layers and further compare both architectures.}
+
+We trained U-Net on the same configurations as Hourglass
+(Table~\ref{tab:sweep}), with identical training settings.
+Table~\ref{tab:comparison} and Figure~\ref{fig:sweep-trends} compare the
+final validation losses.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.93\linewidth]{\docpath assets/sweep-trends.pdf}
+    \caption{Final validation loss for the configurations in
+    Table~\ref{tab:comparison}. The left panel varies depth at 64 bottleneck
+    channels. The right panel varies width at three stages.}
+    \label{fig:sweep-trends}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabular}{@{}l c c cc@{}}
+        \toprule
+        & & & \multicolumn{2}{c}{Final validation loss} \\
+        \cmidrule(l){4-5}
+        Variant & Stages & Bottleneck & Hourglass & U-Net \\
+        \midrule
+        \texttt{depth\_1}    & 1 & \(64 \times 64 \times 64\)  & \(0.42\) & \(0.46\) \\
+        \texttt{depth\_2}    & 2 & \(64 \times 32 \times 32\)  & \(0.33\) & \(0.33\) \\
+        \texttt{narrower\_a} & 3 & \(32 \times 16 \times 16\)  & \(0.37\) & \(0.30\) \\
+        \texttt{narrower\_b} & 3 & \(48 \times 16 \times 16\)  & \(0.31\) & \(0.23\) \\
+        reference            & 3 & \(64 \times 16 \times 16\)  & \(0.24\) & \(0.15\) \\
+        \texttt{wider\_a}    & 3 & \(96 \times 16 \times 16\)  & \textbf{0.14} & \(0.21\) \\
+        \texttt{wider\_b}    & 3 & \(128 \times 16 \times 16\) & \(0.21\) & \(0.14\) \\
+        \texttt{depth\_4}    & 4 & \(64 \times 8 \times 8\)    & \(0.24\) & \textbf{0.12} \\
+        \texttt{depth\_5}    & 5 & \(64 \times 4 \times 4\)    & \(0.19\) & \(0.16\) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Reported validation loss at epoch 20 for both architectures,
+    rounded to two decimals. Channel counts are given in
+    Table~\ref{tab:sweep}. Bold marks the lowest loss for each architecture.}
+    \label{tab:comparison}
+\end{table}
+
+\textbf{Overall.} U-Net has a lower loss than Hourglass in six of the nine
+configurations, the same loss in one, and a higher loss in two. Its
+advantage is largest at three and four stages, where the bottleneck is small
+and the skip connections bring back the resolution lost by pooling. With one
+or two stages the bottleneck is still large, so the skip connections add
+little and both models perform similarly.
+
+\textbf{Depth.} Depth has the clearest effect for both models. U-Net gains
+more from it than Hourglass, reaching its lowest loss (\(0.12\)) at four
+stages. The small rise at five stages (\(0.16\)) is within run-to-run
+variation.
+
+\textbf{Width.} Width has a weaker and less regular effect. At three stages,
+both models improve from 32 to 48 channels, but beyond 64 channels the
+results are not monotonic: U-Net is better at 64 channels (\(0.15\)) than at
+96 (\(0.21\)), and the Hourglass loss at 128 channels is raised by a loss spike
+during training. With one run per configuration, we only conclude that depth
+matters more than width in the range tested.
+
+\textbf{Stability.} Figure~\ref{fig:depth-four} compares the four-stage
+models. Their validation losses are similar during the first five epochs.
+U-Net then decreases steadily to about \(0.12\), while Hourglass finishes at
+\(0.24\) after spikes at epochs 15 and 16. Because the tables report the
+epoch-20 value, a late spike can change the ranking; the minimum or the mean
+over the last epochs would be more robust.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\sweeppath hourglass_depth_4/convergence_plot.png}\par
+        \small Hourglass
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{\sweeppath unet_depth_4/convergence_plot.png}\par
+        \small U-Net
+    \end{minipage}
+    \caption{Convergence of the four-stage models, with encoder channels
+    \((3,16,32,64,64)\), decoder channels \((64,64,32,16,8)\) and a
+    \(64 \times 8 \times 8\) bottleneck. The original plots use different
+    vertical scales. Index 0 denotes the first epoch.}
+    \label{fig:depth-four}
+\end{figure}
