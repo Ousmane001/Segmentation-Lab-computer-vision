@@ -3,9 +3,9 @@
 
 SimpleConv quickly learns to separate foreground from background, but its
 predicted mask remains noisy. The four-stage U-Net achieves the lowest
-validation loss in the experiments (\(\approx 0.12\)). The best Hourglass
-configuration has three stages and 96 bottleneck channels
-(\(\approx 0.14\)). The predicted masks show that U-Net still struggles with
+final validation loss, approximately \(0.12\). The best Hourglass variant
+has three stages and 96 bottleneck channels, with a final validation loss
+of approximately \(0.14\). The predicted masks show that U-Net still struggles with
 fine details. The ranking is based on one run per configuration and an
 image-level split. Holding out entire sequences would give a clearer
 measure of how well the models generalise to new videos.

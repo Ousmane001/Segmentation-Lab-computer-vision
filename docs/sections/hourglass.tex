@@ -1,15 +1,25 @@
 \section{Hourglass}
 \label{sec:hourglass}
 
-In Hourglass (Figure~\ref{fig:encoder-decoder}, left), each encoder stage
-applies two \(3 \times 3\) convolutions with a ReLU in between, then halves
-the spatial dimensions with \(2 \times 2\) max pooling. For the reference
-model, three stages reduce the \(128 \times 128\) input to a
-\(64 \times 16 \times 16\) bottleneck. The decoder starts from this tensor
-and doubles the spatial resolution at each stage with a transposed
-convolution. A final convolution produces one logit per input pixel.
+Each Hourglass encoder stage applies two \(3 \times 3\) convolutions with
+a ReLU in between, followed by \(2 \times 2\) max pooling. Three stages
+reduce the \(128 \times 128\) input to a \(64 \times 16 \times 16\)
+bottleneck. Each decoder stage doubles the resolution with a transposed convolution.
+
+To match the README diagram (Figure~\ref{fig:hourglass-architecture}), we
+used encoder channels \((3,16,32,64)\) and changed the decoder from
+\((64,32,16,1)\) to \((64,32,16,8)\). The last block maps 16 channels to 8,
+and a separate convolution produces one logit per pixel.
 
 At depth \(d\), the expected bottleneck shape is
 \(C_d \times (128/2^d) \times (128/2^d)\), where \(C_d\) is the last encoder
 channel count. The shapes measured during a forward pass match this
 prediction for all configurations in Table~\ref{tab:sweep}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=17cm,trim=222bp 0bp 222bp 0bp,clip]{\repopath hourglass_scheme.png}
+    \caption{Hourglass architecture from the lab README. The decoder starts
+    from the bottleneck and restores the input resolution in three stages.}
+    \label{fig:hourglass-architecture}
+\end{figure}

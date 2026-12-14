@@ -1,29 +1,20 @@
 \section{U-Net and architecture comparison}
 \label{sec:unet}
 
-U-Net~\cite{ronneberger2015} follows the same downsampling and upsampling
-path and adds skip connections (Figure~\ref{fig:encoder-decoder}, right).
-Each encoder block stores its feature map before pooling. At the matching
-resolution, the decoder concatenates that stored map with the upsampled
-map along the channel dimension. This gives it access to spatial details
-from the encoder when reconstructing the mask.
+U-Net~\cite{ronneberger2015} uses the same encoder channels as Hourglass
+and concatenates encoder features from before pooling with upsampled
+features at each matching resolution. To match the README diagram
+(Figure~\ref{fig:unet-architecture}), we changed the decoder from
+\((64,32,16,1)\) to \((64,32,16,8)\). The last block combines 16 upsampled
+channels and 16 skip channels to produce 8 features per pixel. A separate
+convolution produces one logit per pixel.
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}{0.48\linewidth}
-        \centering
-        \includegraphics[height=13cm,trim=222bp 0bp 222bp 0bp,clip]{\repopath hourglass_scheme.png}\par
-        \small Hourglass
-    \end{minipage}\hfill
-    \begin{minipage}{0.48\linewidth}
-        \centering
-        \includegraphics[height=13cm,trim=222bp 0bp 222bp 0bp,clip]{\repopath unet_scheme.png}\par
-        \small U-Net
-    \end{minipage}
-    \caption{Three-stage architectures from the lab handout. The decoder
-    in Hourglass starts from the bottleneck. The curved arrows in U-Net
-    show the encoder features passed to matching decoder stages.}
-    \label{fig:encoder-decoder}
+    \includegraphics[height=17cm,trim=222bp 0bp 222bp 0bp,clip]{\repopath unet_scheme.png}
+    \caption{U-Net architecture from the lab README. The curved arrows show
+    the encoder features passed to matching decoder stages.}
+    \label{fig:unet-architecture}
 \end{figure}
 
 \newpage
@@ -38,8 +29,7 @@ from the encoder when reconstructing the mask.
     \label{fig:reference-convergence}
 \end{figure}
 
-Both reference models use encoder channels \(3,16,32,64\) and decoder
-channels \(64,32,16,8\). By epoch 6, U-Net reaches a validation loss of
+By epoch 6, U-Net reaches a validation loss of
 about \(0.36\), compared with \(0.43\) for Hourglass. U-Net first drops below
 \(0.30\) around epoch 8, while Hourglass crosses that threshold around
 epoch 13. After 20 epochs, the losses are about \(0.15\) and \(0.24\),
@@ -66,11 +56,12 @@ minimum at 96 channels and its loss rises at 128
 \newpage
 \subsection{Detailed sweep results}
 
-The four-stage models have similar validation losses after five epochs.
-U-Net finishes at about \(0.12\), compared with \(0.24\) for Hourglass.
-Hourglass shows two sharp increases at epochs 15 and 16. U-Net's curve
-rises earlier, then declines more steadily through the end of training
-(Figure~\ref{fig:depth-four}).
+Figure~\ref{fig:depth-four} compares the \texttt{depth\_4} runs. Both models
+use encoder channels \((3,16,32,64,64)\), decoder channels
+\((64,64,32,16,8)\), and a \(64 \times 8 \times 8\) bottleneck. Their
+validation losses are similar after five epochs. U-Net finishes at about
+\(0.12\) after an earlier rise and a steadier decline. Hourglass finishes at
+\(0.24\), with spikes at epochs 15 and 16.
 
 \begin{figure}[H]
     \centering
@@ -89,10 +80,12 @@ rises earlier, then declines more steadily through the end of training
     \label{fig:depth-four}
 \end{figure}
 
-Each variant in Table~\ref{tab:sweep} was trained with both architectures.
-The directories in \texttt{runs/old\_runs/} use the prefixes
-\texttt{hourglass\_} and \texttt{unet\_}. For example,
-\texttt{unet\_narrower\_a} is the U-Net run for \texttt{narrower\_a}.
+Each variant in Table~\ref{tab:sweep} was trained with both architectures
+for 20 epochs using Adam, a learning rate of \(10^{-3}\), a batch size of
+256, and binary cross-entropy with logits. The \texttt{depth\_} runs fix the
+bottleneck at 64 channels. The width variants use three stages and vary the
+bottleneck from 32 to 128 channels. Each run directory in \texttt{runs/}
+contains the training log, the saved model, and the convergence plot.
 
 \begin{table}[H]
     \centering
@@ -115,11 +108,11 @@ The directories in \texttt{runs/old\_runs/} use the prefixes
         \texttt{depth\_5}    & 5 & \(3,16,32,64,64,64\) & \(64,64,64,32,16,8\) & \(64 \times 4 \times 4\)    & \(0.19\) & \(0.16\) \\
         \bottomrule
     \end{tabular}
-    \caption{Eight matched configurations. We predicted each bottleneck shape
-    and checked it after the last pooling operation with a
-    \(1 \times 3 \times 128 \times 128\) input tensor. The losses are approximate
-    readings from the curves at epoch 20. Bold values mark the lowest loss
-    for each architecture.}
+    \caption{Eight matched configurations. The decoder lists the bottleneck
+    channels followed by each block's output channels. Bottleneck shapes were
+    checked after the last pooling operation with a
+    \(1 \times 3 \times 128 \times 128\) input tensor. Losses are approximate
+    readings at epoch 20. Bold marks the lowest loss for each architecture.}
     \label{tab:sweep}
 \end{table}
 
@@ -160,8 +153,11 @@ both architectures.
         \includegraphics[width=\linewidth]{\outputpath predict_plot_00193_0016.png}\par
         \small U-Net, raised hands
     \end{minipage}
-    \caption{Example predictions from the three-stage Hourglass and four-stage
-    U-Net. Each panel shows the input image, reference mask, predicted mask,
-    and probability map in reading order.}
+    \caption{Example predictions from the three-stage Hourglass (left), with
+    encoder channels \((3,16,32,64)\) and decoder channels \((64,32,16,8)\),
+    and the four-stage U-Net (centre and right), with encoder channels
+    \((3,16,32,64,64)\) and decoder channels \((64,64,32,16,8)\).
+    Each panel shows the input image, reference mask, predicted mask, and
+    probability map in reading order.}
     \label{fig:model-predictions}
 \end{figure}

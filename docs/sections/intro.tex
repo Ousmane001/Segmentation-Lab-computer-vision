@@ -13,3 +13,9 @@ The script evaluates the validation set at every epoch and labels its curve
 rate of \(10^{-3}\), and a batch size of 256. The loss is binary cross-entropy
 with logits. For the prediction figures, we threshold the probabilities at
 \(0.5\) to obtain binary masks.
+
+On the Ensimag Slurm cluster, run \texttt{bash run\_experiments.sh} from the
+repository root to launch the 16 jobs in Table~\ref{tab:sweep}. Each job calls
+\texttt{train\_experiment.py}, a version of \texttt{train.py} adapted to accept
+model, training, and output settings as command-line arguments. Results go
+under \texttt{runs/}. Losses can vary between runs.

@@ -1,7 +1,10 @@
 \section{SimpleConv}
 
-The baseline stacks convolutions at a constant spatial resolution and
-produces one logit per pixel. The validation loss falls quickly at first,
+The SimpleConv baseline uses the original configuration in
+\texttt{train.py}, with encoder channels \((3,16)\) and decoder channels
+\((16,1)\). One encoder block maps 3 RGB channels to 16 feature channels
+at full spatial resolution, and one decoder block produces one logit
+per pixel. The validation loss falls quickly at first,
 then levels off and ends at about \(0.59\). The example mask is still noisy
 and classifies large areas of the background as foreground.
 
